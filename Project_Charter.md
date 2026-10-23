@@ -9,4 +9,4 @@ Definition of done:
 4. The feature has been tested against normal, boundary, and failure cases. Expected vs. actual outcomes are documented.
 5. All changes are committed to the GitHub repository, and the README.md is updated with necessary test notes, state traces, or diagrams.
    
-All code will be finished, committed, and tested by WEEK 16. 
+All code and menus will be finished, committed, and tested by WEEK 16. 
