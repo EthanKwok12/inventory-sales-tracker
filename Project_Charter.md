@@ -10,3 +10,27 @@ Definition of done:
 5. All changes are committed to the GitHub repository, and the README.md is updated with necessary test notes, state traces, or diagrams.
    
 All code and menus will be finished, committed, and tested by WEEK 16. 
+
+Expected Menu Actions
+
+Add a product
+
+Update a product
+
+Search for products
+
+Restock inventory
+
+Record a sale
+
+View inventory report
+
+View low-stock report
+
+View transaction history
+
+Save data
+
+Load data
+
+Quit the program
