@@ -1,7 +1,10 @@
 from models import Product, valid_text, Sale, Restock
 
 def find_product(products, sku):
-    return products.get(sku.strip().upper()) if valid_text(sku) else None
+    if valid_text(sku):
+        return products.get(sku.strip().upper())
+    else:
+        return None
 
 def add_product(products, sku, item, category, price, quantity, threshold, active=True):
     if not valid_text(sku) or find_product(products, sku) is not None:
