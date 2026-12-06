@@ -43,6 +43,17 @@ def record_sale(product, quantity):
 def receipt(product, quantity, totalprice):
     item = product[1]
     print(f"Your price for your {item}s is: ${totalprice:.2f}!")
+    print(f"SALE {product[0]} | {quantity} x ${product[3]:.2f} | ${totalprice:.2f}")
 
-else:
-    print("Please enter a valid quantity!")
+if __name__ == "__main__":
+    products = []
+    assert add_product(products, "P001", "Pencil", "Stationery", 1.25, 20, 5)
+    product = find_product(products, "P001")
+    assert restock(product, 5)
+    totalprice = record_sale(product, 4)
+    assert totalprice == 5 and product[4] == 21
+    receipt(product, 4, totalprice)
+    assert not add_product(products, "P001", "Duplicate", "Stationery", 1, 1, 0)
+    assert not add_product(products, "P002", "", "Stationery", 1, 1, 0)
+    assert record_sale(product, 22) is None and product[4] == 21
+    print("Four validation tests passed.")
