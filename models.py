@@ -1,5 +1,4 @@
 from datetime import datetime
-from uuid import uuid4
 
 # Product objects replace the earlier product lists.
 
@@ -7,13 +6,13 @@ def valid_text(value):
     return isinstance(value, str) and value.strip() != ""
 
 def valid_price(price):
-    return type(price) in (int, float) and 0 < price <= 10**100 and round(price, 2) == price
+    return type(price) in (int, float) and 0 < price <= 999999999 and round(price, 2) == price
 
 def valid_stock(quantity):
-    return type(quantity) is int and 0 <= quantity < 10**100
+    return type(quantity) is int and 0 <= quantity <= 999999999
 
 def valid_quantity(quantity):
-    return type(quantity) is int and 0 < quantity < 10**100
+    return type(quantity) is int and 0 < quantity <= 999999999
 
 def product_error(item, category, price, threshold, active):
     if not valid_text(item):
@@ -62,7 +61,7 @@ class Product:
             return None
         price = self.price
         totalprice = float(price) * int(quantity)
-        if not valid_price(round(totalprice, 2)):
+        if not 0 < totalprice <= 999999999999999999:
             return None
         self.quantity -= quantity
         return round(totalprice, 2)
@@ -84,8 +83,11 @@ class Transaction:
         self.sku = sku
         self.item = item
         self.quantity = quantity
-        self.transaction_id = transaction_id or str(uuid4())
-        self.timestamp = timestamp or datetime.now().isoformat(timespec="seconds")
+        self.transaction_id = transaction_id
+        if timestamp is None:
+            self.timestamp = datetime.now().isoformat(timespec="seconds")
+        else:
+            self.timestamp = timestamp
 
     def display(self):
         raise ValueError("Use a Sale or Restock transaction.")
@@ -93,7 +95,7 @@ class Transaction:
 class Sale(Transaction):
     def __init__(self, sku, item, quantity, price, totalprice, transaction_id=None, timestamp=None):
         super().__init__(sku, item, quantity, transaction_id, timestamp)
-        if not valid_price(price) or not valid_price(totalprice) or round(float(price) * int(quantity), 2) != totalprice:
+        if not valid_price(price) or type(totalprice) not in (int, float) or not 0 < totalprice <= 999999999999999999 or round(float(price) * int(quantity), 2) != totalprice:
             raise ValueError("Invalid sale total")
         self.price = price
         self.totalprice = totalprice

@@ -16,13 +16,23 @@ def add_product(products, sku, item, category, price, quantity, threshold, activ
     products[product.sku] = product
     return True
 
+def next_id(sales):
+    number = len(sales) + 1
+    ids = []
+    for transaction in sales:
+        ids.append(transaction.transaction_id)
+    while str(number) in ids:
+        number += 1
+    return str(number)
+
+
 def restock(product, quantity, sales=None):
     if product is None:
         return False
     if not product.restock(quantity):
         return False
     if sales is not None:
-        sales.append(Restock(product.sku, product.item, quantity))
+        sales.append(Restock(product.sku, product.item, quantity, next_id(sales)))
     return True
 
 def record_sale(product, quantity, sales):
@@ -32,7 +42,7 @@ def record_sale(product, quantity, sales):
     totalprice = product.sell(quantity)
     if totalprice is not None:
         try:
-            transaction = Sale(product.sku, product.item, quantity, product.price, totalprice)
+            transaction = Sale(product.sku, product.item, quantity, product.price, totalprice, next_id(sales))
         except (ValueError, TypeError):
             product.quantity = previous_quantity
             return None
@@ -52,4 +62,3 @@ def update_product(product, item, category, price, threshold, active):
     if product is None:
         return False
     return product.update(item, category, price, threshold, active)
-

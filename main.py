@@ -26,8 +26,8 @@ def read_price():
 
 def read_quantity(prompt, positive=False):
     quantity = input(prompt).strip()
-    if not quantity.isascii() or not quantity.isdigit() or len(quantity) > 100:
-        raise ValueError("Enter a whole number with up to 100 digits (no minus sign or decimal point).")
+    if not quantity.isascii() or not quantity.isdigit() or len(quantity) > 9:
+        raise ValueError("Enter a whole number with up to 9 digits (no minus sign or decimal point).")
     quantity = int(quantity)
     if positive and quantity == 0:
         raise ValueError("Transaction quantity must be at least 1.")
@@ -63,7 +63,8 @@ def main():
     except (ValueError, TypeError) as error:
         print(f"Startup load failed: {error}. Starting with empty inventory; existing file has not been changed.")
         load_failed = True
-    while True:
+    done = False
+    while done == False:
         display_menu()
         choice = input("Choice: ").strip()
         try:
@@ -129,10 +130,12 @@ def main():
             elif choice == "9" or choice == "0":
                 if choice == "0":
                     if not dirty:
-                        break
+                        done = True
+                        continue
                     answer = input("Unsaved changes. Save before quitting? (y/n/c to cancel): ").strip().lower()
                     if answer == "n":
-                        break
+                        done = True
+                        continue
                     if answer != "y":
                         print("Quit cancelled. Returning to menu.")
                         continue
@@ -146,7 +149,7 @@ def main():
                 load_failed = False
                 print("Data saved!")
                 if choice == "0":
-                    break
+                    done = True
             elif choice == "10":
                 if dirty and input("Discard unsaved changes and load? (y/n): ").strip().lower() != "y":
                     print("Load cancelled. Inventory unchanged.")
@@ -157,7 +160,9 @@ def main():
                 print("Data loaded!")
             else:
                 print("Invalid menu choice. Enter a number from 0 to 10.")
-        except (ValueError, TypeError) as error:
+        except ValueError as error:
+            print(f"Action failed: {error}")
+        except TypeError as error:
             print(f"Action failed: {error}")
 
 

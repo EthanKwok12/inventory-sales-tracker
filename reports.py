@@ -29,22 +29,24 @@ def total_revenue(sales):
             totalprice += transaction.totalprice
     return round(totalprice, 2)
 
+def transaction_time(transaction):
+    return transaction.timestamp
+
+
 def sales_history(sales):
     if not sales:
         print("No transactions yet.")
-    for transaction in sorted(sales, key=lambda transaction: transaction.timestamp):
+    for transaction in sorted(sales, key=transaction_time):
         print(transaction.display())
-    print(f"Total units moved: {recursive_total(sales)}")
+    total = 0
+    for transaction in sales:
+        total += transaction.quantity
+    print(f"Total units moved: {total}")
     print(f"Total sales revenue: ${total_revenue(sales):.2f}")
 
-def recursive_total(sales, start=0, end=None):
-    if end is None:
-        end = len(sales)
-    # Base case: empty range contributes zero; one record contributes its quantity.
-    if start == end:
+def recursive_total(sales):
+    # Base case: an empty list has no units.
+    if sales == []:
         return 0
-    if end - start == 1:
-        return sales[start].quantity
-    # Recursive case: split the range and add the totals.
-    middle = (start + end) // 2
-    return recursive_total(sales, start, middle) + recursive_total(sales, middle, end)
+    # Recursive case: add the first quantity to the rest.
+    return sales[0].quantity + recursive_total(sales[1:])
