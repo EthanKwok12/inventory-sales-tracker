@@ -160,5 +160,6 @@ def main():
         except (ValueError, TypeError) as error:
             print(f"Action failed: {error}")
 
-        if __name__ == "__main__":
-            main()
+
+if __name__ == "__main__":
+    main()
