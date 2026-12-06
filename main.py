@@ -157,4 +157,8 @@ def main():
                 print("Data loaded!")
             else:
                 print("Invalid menu choice. Enter a number from 0 to 10.")
-        except (OSError, ValueError, TypeError, OverflowError) as error:
+        except (ValueError, TypeError) as error:
+            print(f"Action failed: {error}")
+
+        if __name__ == "__main__":
+            main()
