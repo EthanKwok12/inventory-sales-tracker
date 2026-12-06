@@ -1,3 +1,35 @@
+from storage import save_data, load_data
+from models import valid_price, valid_text
+from inventory import add_product, find_product, restock, record_sale, search_products, update_product
+from reports import receipt, inventory_report, low_stock_report, sales_history
+
+
+def read_price():
+    price = input("Please enter the price: ").strip()
+    pricedigit = ""
+    if price.startswith("$"):
+        price = price[1:]
+    for char in price:
+        if char in "0123456789.":
+            pricedigit += char
+        else:
+            raise ValueError("Price must be a positive number, such as 2.50.")
+    if pricedigit.count(".") > 1 or not pricedigit.replace(".", "").isdigit():
+        raise ValueError("Enter a price such as 2.50.")
+    if "." in pricedigit and len(pricedigit.split(".")[1]) > 2:
+        raise ValueError("Price can have at most two decimal places.")
+    price = float(pricedigit)
+    if not valid_price(price):
+        raise ValueError("Price must be positive and finite.")
+    return price
+
+
+def read_quantity(prompt, positive=False):
+    quantity = input(prompt).strip()
+    if not quantity.isascii() or not quantity.isdigit() or len(quantity) > 100:
+        raise ValueError("Enter a whole number with up to 100 digits (no minus sign or decimal point).")
+    quantity = int(quantity)
+    if positive and quantity == 0:
         raise ValueError("Transaction quantity must be at least 1.")
     return quantity
 
@@ -18,7 +50,8 @@ def select_product(products):
 
 
 def display_menu():
-    print("\nINVENTORY SALES TRACKER\n1. Add product\n2. Restock\n3. Record sale\n4. Inventory\n5. Search\n6. Update\n7. Low stock\n8. Transaction history\n9. Save data\n10. Load data\n0. Quit")
+    print(
+        "\nINVENTORY SALES TRACKER\n1. Add product\n2. Restock\n3. Record sale\n4. Inventory\n5. Search\n6. Update\n7. Low stock\n8. Transaction history\n9. Save data\n10. Load data\n0. Quit")
 
 
 def main():
@@ -61,68 +94,5 @@ def main():
                     raise ValueError(f"{product.item} is inactive. Activate it before selling.")
                 quantity = read_quantity("Please enter the number you would like to buy: ", True)
                 if quantity > product.quantity:
-                    raise ValueError(f"Cannot sell {quantity} units: only {product.quantity} available. Enter a smaller quantity.")
-                totalprice = record_sale(product, quantity, sales)
-                if totalprice is None:
-                    raise ValueError("Sale total is out of range. Inventory unchanged.")
-                dirty = True
-                receipt(product, quantity, totalprice)
-                print(f"Remaining quantity: {product.quantity}")
-            elif choice == "4":
-                inventory_report(products.values())
-            elif choice == "5":
-                text = read_text("Please enter the item name: ", "Search text")
-                matches = search_products(products, text)
-                if matches:
-                    inventory_report(matches)
-                else:
-                    print(f"No products match '{text}'. Try another name.")
-            elif choice == "6":
-                product = select_product(products)
-                item = read_text("Please enter the item: ", "Product name")
-                category = read_text("Please enter the category: ", "Category")
-                price = read_price()
-                threshold = read_quantity("Please enter the low-stock threshold: ")
-                active = input("Active (y/n): ").strip().lower()
-                if active not in ("y", "n"):
-                    raise ValueError("Enter y for active or n for inactive.")
-                if not update_product(product, item, category, price, threshold, active == "y"):
-                    raise ValueError("Update rejected. Product unchanged.")
-                dirty = True
-                print(f"Product {product.sku} updated. Sales history preserved.")
-            elif choice == "7":
-                low_stock_report(products)
-            elif choice == "8":
-                sales_history(sales)
-            elif choice == "9" or choice == "0":
-                if choice == "0":
-                    if not dirty:
-                        break
-                    answer = input("Unsaved changes. Save before quitting? (y/n/c to cancel): ").strip().lower()
-                    if answer == "n":
-                        break
-                    if answer != "y":
-                        print("Quit cancelled. Returning to menu.")
-                        continue
-                if load_failed:
-                    answer = input("Startup file could not be read. Overwrite it? (y/n): ").strip().lower()
-                    if answer != "y":
-                        print("Save cancelled. Existing file unchanged.")
-                        continue
-                save_data(products, sales)
-                dirty = False
-                load_failed = False
-                print("Data saved!")
-                if choice == "0":
-                    break
-            elif choice == "10":
-                if dirty and input("Discard unsaved changes and load? (y/n): ").strip().lower() != "y":
-                    print("Load cancelled. Inventory unchanged.")
-                    continue
-                products, sales = load_data(allow_missing=False)
-                dirty = False
-                load_failed = False
-                print("Data loaded!")
-            else:
-                print("Invalid menu choice. Enter a number from 0 to 10.")
-        except (OSError, ValueError, TypeError, OverflowError) as error:
+                    raise ValueError(
+                        f"Cannot sell {quantity} units: only {product.quantity} available. Enter a smaller quantity.")
