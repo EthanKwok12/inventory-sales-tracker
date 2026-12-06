@@ -50,8 +50,7 @@ def select_product(products):
 
 
 def display_menu():
-    print(
-        "\nINVENTORY SALES TRACKER\n1. Add product\n2. Restock\n3. Record sale\n4. Inventory\n5. Search\n6. Update\n7. Low stock\n8. Transaction history\n9. Save data\n10. Load data\n0. Quit")
+    print("\nINVENTORY SALES TRACKER\n1. Add product\n2. Restock\n3. Record sale\n4. Inventory\n5. Search\n6. Update\n7. Low stock\n8. Transaction history\n9. Save data\n10. Load data\n0. Quit")
 
 
 def main():
@@ -61,7 +60,7 @@ def main():
     load_failed = False
     try:
         products, sales = load_data()
-    except (OSError, ValueError, TypeError, OverflowError) as error:
+    except (ValueError, TypeError) as error:
         print(f"Startup load failed: {error}. Starting with empty inventory; existing file has not been changed.")
         load_failed = True
     while True:
@@ -94,8 +93,9 @@ def main():
                     raise ValueError(f"{product.item} is inactive. Activate it before selling.")
                 quantity = read_quantity("Please enter the number you would like to buy: ", True)
                 if quantity > product.quantity:
-                    raise ValueError(
-                        f"Cannot sell {quantity} units: only {product.quantity} available. Enter a smaller quantity.")
+                    raise ValueError(f"Cannot sell {quantity} units: only {product.quantity} available. Enter a smaller quantity.")
+                totalprice = record_sale(product, quantity, sales)
+                if totalprice is None:
                     raise ValueError("Sale total is out of range. Inventory unchanged.")
                 dirty = True
                 receipt(product, quantity, totalprice)
