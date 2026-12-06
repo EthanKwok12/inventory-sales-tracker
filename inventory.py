@@ -1,7 +1,7 @@
 from models import Product, valid_text, Sale, Restock
 
 def find_product(products, sku):
-    return products.get(sku.strip().upper())
+    return products.get(sku.strip().upper()) if valid_text(sku) else None
 
 def add_product(products, sku, item, category, price, quantity, threshold, active=True):
     if not valid_text(sku) or find_product(products, sku) is not None:
@@ -25,12 +25,20 @@ def restock(product, quantity, sales=None):
 def record_sale(product, quantity, sales):
     if product is None:
         return None
+    previous_quantity = product.quantity
     totalprice = product.sell(quantity)
     if totalprice is not None:
-        sales.append(Sale(product.sku, product.item, quantity, product.price, totalprice))
+        try:
+            transaction = Sale(product.sku, product.item, quantity, product.price, totalprice)
+        except (ValueError, OverflowError):
+            product.quantity = previous_quantity
+            return None
+        sales.append(transaction)
     return totalprice
 
 def search_products(products, text):
+    if not valid_text(text):
+        return []
     matches = []
     for product in products.values():
         if text.strip().lower() in product.item.lower():

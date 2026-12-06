@@ -1,3 +1,5 @@
+from models import Sale
+
 def receipt(product, quantity, totalprice):
     item = product.item
     print(f"Your price for your {item}s is: ${totalprice:.2f}!")
@@ -11,16 +13,29 @@ def inventory_report(products):
         print(f"{product.sku} | {product.item} | {product.category} | ${product.price:.2f} | Qty: {product.quantity} | Low: {product.threshold} | Active: {product.active}")
 
 def low_stock_report(products):
+    low_stock = []
     for product in products.values():
         if product.is_low_stock():
-            inventory_report([product])
+            low_stock.append(product)
+    if low_stock:
+        inventory_report(low_stock)
+    else:
+        print("No low-stock products.")
+
+def total_revenue(sales):
+    totalprice = 0
+    for transaction in sales:
+        if isinstance(transaction, Sale):
+            totalprice += transaction.totalprice
+    return round(totalprice, 2)
 
 def sales_history(sales):
     if not sales:
         print("No transactions yet.")
-    for transaction in sales:
+    for transaction in sorted(sales, key=lambda transaction: transaction.timestamp):
         print(transaction.display())
     print(f"Total units moved: {recursive_total(sales)}")
+    print(f"Total sales revenue: ${total_revenue(sales):.2f}")
 
 def recursive_total(sales, start=0, end=None):
     if end is None:

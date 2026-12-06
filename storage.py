@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from models import Product, valid_text, valid_price, valid_quantity, Sale, Restock
+from models import Product, Sale, Restock
 
 DATA_FILE = Path(__file__).parent / "data" / "inventory.json"
 
@@ -13,37 +13,50 @@ def save_data(products, sales, path=DATA_FILE):
         json.dump(data, file, indent=4, allow_nan=False)
     temporary.replace(path)
 
-def load_data(path=DATA_FILE):
+def load_data(path=DATA_FILE, allow_missing=True):
     path = Path(path)
     if not path.exists():
-        return {}, []
+        if allow_missing:
+            return {}, []
+        raise FileNotFoundError("No saved inventory exists. Save data first.")
     with path.open(encoding="utf-8") as file:
-        data = json.load(file)
+        try:
+            data = json.load(file)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"Invalid JSON at line {error.lineno}, column {error.colno}.") from error
     if not isinstance(data, dict) or not isinstance(data.get("products"), list) or not isinstance(data.get("sales"), list):
-        raise ValueError("Invalid data structure")
+        raise ValueError("Saved data must contain products and sales lists.")
     products = {}
-    for row in data["products"]:
+    for index, row in enumerate(data["products"], 1):
         if not isinstance(row, dict):
-            raise ValueError("Invalid product row")
-        product = Product(**row)
+            raise ValueError(f"Product row {index} must be an object.")
+        try:
+            product = Product(**row)
+        except (ValueError, TypeError, OverflowError) as error:
+            raise ValueError(f"Product row {index}: {error}") from error
         if product.sku in products:
-            raise ValueError("Duplicate SKU")
+            raise ValueError(f"Product row {index}: duplicate SKU {product.sku}.")
         products[product.sku] = product
     sales = []
     ids = set()
     for row in data["sales"]:
         if not isinstance(row, dict):
-            raise ValueError("Invalid transaction row")
+            raise ValueError(f"Transaction row {len(sales) + 1} must be an object.")
         row = row.copy()
         kind = row.pop("kind", "Sale")
-        if kind == "Sale":
-            transaction = Sale(**row)
-        elif kind == "Restock":
-            transaction = Restock(**row)
-        else:
-            raise ValueError("Unknown transaction type")
-        if transaction.sku not in products or transaction.transaction_id in ids:
-            raise ValueError("Invalid SKU or duplicate transaction ID")
+        try:
+            if kind == "Sale":
+                transaction = Sale(**row)
+            elif kind == "Restock":
+                transaction = Restock(**row)
+            else:
+                raise ValueError("Unknown transaction type")
+        except (ValueError, TypeError, OverflowError) as error:
+            raise ValueError(f"Transaction row {len(sales) + 1}: {error}") from error
+        if transaction.sku not in products:
+            raise ValueError(f"Transaction references unknown SKU {transaction.sku}.")
+        if transaction.transaction_id in ids:
+            raise ValueError(f"Duplicate transaction ID: {transaction.transaction_id}.")
         ids.add(transaction.transaction_id)
         sales.append(transaction)
     return products, sales

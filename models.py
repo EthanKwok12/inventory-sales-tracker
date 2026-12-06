@@ -7,7 +7,7 @@ def valid_text(value):
     return isinstance(value, str) and value.strip() != ""
 
 def valid_price(price):
-    return type(price) in (int, float) and 0 < price < float("inf")
+    return type(price) in (int, float) and 0 < price < float("inf") and round(price, 2) == price
 
 def valid_stock(quantity):
     return type(quantity) is int and quantity >= 0
@@ -15,14 +15,29 @@ def valid_stock(quantity):
 def valid_quantity(quantity):
     return type(quantity) is int and quantity > 0
 
+def product_error(item, category, price, threshold, active):
+    if not valid_text(item):
+        return "Product name cannot be blank."
+    if not valid_text(category):
+        return "Category cannot be blank."
+    if not valid_price(price):
+        return "Price must be positive and have at most two decimal places."
+    if not valid_stock(threshold):
+        return "Low-stock threshold must be a nonnegative whole number."
+    if type(active) is not bool:
+        return "Active status must be True or False."
+    return ""
+
 class Product:
     def __init__(self, sku, item, category, price, quantity, threshold, active=True):
-        if not valid_text(sku) or not valid_stock(quantity):
-            raise ValueError("Invalid SKU or starting quantity")
+        if not valid_text(sku):
+            raise ValueError("SKU cannot be blank.")
+        if not valid_stock(quantity):
+            raise ValueError("Starting quantity must be a nonnegative whole number.")
         self.sku = sku.strip().upper()
         self.quantity = quantity
         if not self.update(item, category, price, threshold, active):
-            raise ValueError("Invalid product details")
+            raise ValueError(product_error(item, category, price, threshold, active))
 
     def update(self, item, category, price, threshold, active):
         if not valid_text(item) or not valid_text(category):
@@ -50,10 +65,10 @@ class Product:
             totalprice = float(price) * int(quantity)
         except OverflowError:
             return None
-        if not valid_price(totalprice):
+        if not valid_price(round(totalprice, 2)):
             return None
         self.quantity -= quantity
-        return totalprice
+        return round(totalprice, 2)
 
     def is_low_stock(self):
         return self.active and self.quantity <= self.threshold
@@ -81,7 +96,7 @@ class Transaction:
 class Sale(Transaction):
     def __init__(self, sku, item, quantity, price, totalprice, transaction_id=None, timestamp=None):
         super().__init__(sku, item, quantity, transaction_id, timestamp)
-        if not valid_price(price) or not valid_price(totalprice) or price * quantity != totalprice:
+        if not valid_price(price) or not valid_price(totalprice) or round(float(price) * int(quantity), 2) != totalprice:
             raise ValueError("Invalid sale total")
         self.price = price
         self.totalprice = totalprice
