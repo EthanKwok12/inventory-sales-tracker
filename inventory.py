@@ -30,7 +30,7 @@ def record_sale(product, quantity, sales):
     if totalprice is not None:
         try:
             transaction = Sale(product.sku, product.item, quantity, product.price, totalprice)
-        except (ValueError, OverflowError):
+        except (ValueError, TypeError):
             product.quantity = previous_quantity
             return None
         sales.append(transaction)

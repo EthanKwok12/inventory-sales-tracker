@@ -31,7 +31,7 @@ with TemporaryDirectory() as folder:
     path.write_text("{broken")
     try:
         load_data(path)
-        raise AssertionError("Malformed JSON accepted")
+        assert False, "Malformed JSON accepted"
     except ValueError:
         pass
     assert p.quantity == 0
@@ -53,7 +53,7 @@ with TemporaryDirectory() as folder:
     path.write_text('{"products": [null], "sales": []}')
     try:
         load_data(path)
-        raise AssertionError("Invalid row accepted")
+        assert False, "Invalid row accepted"
     except ValueError:
         pass
 print("Recursive total and reliability checks passed.")
@@ -110,3 +110,17 @@ with redirect_stdout(StringIO()) as output:
     sales_history(sales)
 assert 'P4' in output.getvalue() and '$12.00' in output.getvalue()
 print('Five-product, three-sale acceptance check passed.')
+
+# Extra checks for restricted exception handling.
+assert not valid_price(10**400)
+assert not add_product(products, "BIG", "Pen", "A", 1, 10**400, 2)
+assert not restock(products["P0"], 10**400, sales)
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "missing.json"
+    try:
+        load_data(path, allow_missing=False)
+    except ValueError as error:
+        assert "No saved inventory exists" in str(error)
+    else:
+        assert False, "Missing file should be rejected"
+print("Restricted exception handling checks passed.")

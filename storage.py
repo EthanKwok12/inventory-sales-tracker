@@ -18,12 +18,12 @@ def load_data(path=DATA_FILE, allow_missing=True):
     if not path.exists():
         if allow_missing:
             return {}, []
-        raise FileNotFoundError("No saved inventory exists. Save data first.")
+        raise ValueError("No saved inventory exists. Save data first.")
     with path.open(encoding="utf-8") as file:
         try:
             data = json.load(file)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"Invalid JSON at line {error.lineno}, column {error.colno}.") from error
+        except ValueError as error:
+            raise ValueError(f"Invalid JSON: {error}") from error
     if not isinstance(data, dict) or not isinstance(data.get("products"), list) or not isinstance(data.get("sales"), list):
         raise ValueError("Saved data must contain products and sales lists.")
     products = {}
@@ -32,7 +32,7 @@ def load_data(path=DATA_FILE, allow_missing=True):
             raise ValueError(f"Product row {index} must be an object.")
         try:
             product = Product(**row)
-        except (ValueError, TypeError, OverflowError) as error:
+        except (ValueError, TypeError) as error:
             raise ValueError(f"Product row {index}: {error}") from error
         if product.sku in products:
             raise ValueError(f"Product row {index}: duplicate SKU {product.sku}.")
@@ -51,7 +51,7 @@ def load_data(path=DATA_FILE, allow_missing=True):
                 transaction = Restock(**row)
             else:
                 raise ValueError("Unknown transaction type")
-        except (ValueError, TypeError, OverflowError) as error:
+        except (ValueError, TypeError) as error:
             raise ValueError(f"Transaction row {len(sales) + 1}: {error}") from error
         if transaction.sku not in products:
             raise ValueError(f"Transaction references unknown SKU {transaction.sku}.")

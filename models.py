@@ -7,13 +7,13 @@ def valid_text(value):
     return isinstance(value, str) and value.strip() != ""
 
 def valid_price(price):
-    return type(price) in (int, float) and 0 < price < float("inf") and round(price, 2) == price
+    return type(price) in (int, float) and 0 < price <= 10**100 and round(price, 2) == price
 
 def valid_stock(quantity):
-    return type(quantity) is int and quantity >= 0
+    return type(quantity) is int and 0 <= quantity < 10**100
 
 def valid_quantity(quantity):
-    return type(quantity) is int and quantity > 0
+    return type(quantity) is int and 0 < quantity < 10**100
 
 def product_error(item, category, price, threshold, active):
     if not valid_text(item):
@@ -52,7 +52,7 @@ class Product:
         return True
 
     def restock(self, quantity):
-        if not valid_quantity(quantity):
+        if not valid_quantity(quantity) or not valid_stock(self.quantity + quantity):
             return False
         self.quantity += quantity
         return True
@@ -61,10 +61,7 @@ class Product:
         if not self.active or not valid_quantity(quantity) or quantity > self.quantity:
             return None
         price = self.price
-        try:
-            totalprice = float(price) * int(quantity)
-        except OverflowError:
-            return None
+        totalprice = float(price) * int(quantity)
         if not valid_price(round(totalprice, 2)):
             return None
         self.quantity -= quantity
@@ -91,7 +88,7 @@ class Transaction:
         self.timestamp = timestamp or datetime.now().isoformat(timespec="seconds")
 
     def display(self):
-        raise NotImplementedError
+        raise ValueError("Use a Sale or Restock transaction.")
 
 class Sale(Transaction):
     def __init__(self, sku, item, quantity, price, totalprice, transaction_id=None, timestamp=None):
