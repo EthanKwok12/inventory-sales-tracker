@@ -90,14 +90,22 @@ def main():
                 print(f"Restocked {product.item}. New quantity: {product.quantity}.")
             elif choice == "3":
                 product = select_product(products)
+
                 if not product.active:
-                    raise ValueError(f"{product.item} is inactive. Activate it before selling.")
-                quantity = read_quantity("Please enter the number you would like to buy: ", True)
+                    raise ValueError(f"{product.item} is inactive.")
+
+                quantity = read_quantity(
+                    "Please enter the number you would like to buy: ", True)
+
                 if quantity > product.quantity:
-                    raise ValueError(f"Cannot sell {quantity} units: only {product.quantity} available. Enter a smaller quantity.")
+                    raise ValueError(
+                        f"Cannot sell {quantity} units: only {product.quantity} available.")
+
                 totalprice = record_sale(product, quantity, sales)
+
                 if totalprice is None:
-                    raise ValueError("Sale total is out of range. Inventory unchanged.")
+                    raise ValueError("Sale rejected. Inventory unchanged.")
+
                 dirty = True
                 receipt(product, quantity, totalprice)
                 print(f"Remaining quantity: {product.quantity}")
