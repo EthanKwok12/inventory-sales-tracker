@@ -1,5 +1,5 @@
-from inventory import add_product, find_product, restock, record_sale, search_products, update_product
-from models import Product, Sale, Restock, valid_price
+from inventory import add_product, find_product, restock, record_sale, search_products, update_product, next_id
+from models import Product, Sale, Restock, valid_price, Transaction
 from reports import recursive_total, total_revenue
 from storage import save_data, load_data
 from pathlib import Path
@@ -79,8 +79,42 @@ def main():
     assert len(search_products(products, "pen")) == 5
     assert update_product(products["P0"], "New pen", "Stationery", 3, 2, True)
     assert len(sales) == 3 and total_revenue(sales) == 12
+    product = Product("P001", "Pencil", "Stationery", 1.25, 10, 5, True)
+
+    sales = ()  # Invalid transaction collection
+
+    assert restock(product, 5, sales) == False
+    assert product.quantity == 10
+    product = Product("P001", "Pencil", "Stationery", 1.25, 10, 5, True)
+    sales = ()
+
+    assert record_sale(product, 5, sales) is None
+    assert product.quantity == 10
+
+    sales = ["invalid transaction"]
+
+    try:
+        next_id(sales)
+        assert False
+    except TypeError:
+        pass
+
+    product = "Pencil"
+    sales = []
+
+    assert restock(product, 5, sales) == False
+    assert record_sale(product, 5, sales) is None
+    product = "Pencil"
+
+    assert update_product(product, "Pen", "Stationery",
+                          2.50, 5, True) == False
+
+
+
+
     print("Five-product and three-sale test passed.")
     print("All tests passed.")
+
 
 
 if __name__ == "__main__":

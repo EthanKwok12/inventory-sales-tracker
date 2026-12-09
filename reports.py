@@ -1,4 +1,4 @@
-from models import Sale
+from models import Sale, Transaction
 
 def receipt(product, quantity, totalprice):
     item = product.item
@@ -34,6 +34,9 @@ def transaction_time(transaction):
 
 
 def sales_history(sales):
+    for transaction in sales:
+        if not isinstance(transaction, Transaction):
+            raise TypeError("Invalid transaction record.")
     if not sales:
         print("No transactions yet.")
     for transaction in sorted(sales, key=transaction_time):
