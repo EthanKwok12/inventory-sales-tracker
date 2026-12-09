@@ -4,7 +4,6 @@ from models import Product, Sale, Restock
 
 DATA_FILE = Path(__file__).parent / "data" / "inventory.json"
 
-
 def save_data(products, sales, path=DATA_FILE):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -27,7 +26,6 @@ def save_data(products, sales, path=DATA_FILE):
             row["kind"] = "Restock"
         sale_rows.append(row)
     data = {"products": product_rows, "sales": sale_rows}
-    # Write to a temporary file first to protect the previous save.
     temporary = path.with_suffix(".tmp")
     with open(temporary, "w", encoding="utf_8") as f:
         json.dump(data, f, indent=2, allow_nan=False)

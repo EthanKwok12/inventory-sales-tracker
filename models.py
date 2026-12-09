@@ -1,7 +1,5 @@
 from datetime import datetime
 
-# Product objects replace the earlier product lists.
-
 def valid_text(value):
     return isinstance(value, str) and value.strip() != ""
 

@@ -45,8 +45,6 @@ def sales_history(sales):
     print(f"Total sales revenue: ${total_revenue(sales):.2f}")
 
 def recursive_total(sales):
-    # Base case: an empty list has no units.
     if sales == []:
         return 0
-    # Recursive case: add the first quantity to the rest.
     return sales[0].quantity + recursive_total(sales[1:])
