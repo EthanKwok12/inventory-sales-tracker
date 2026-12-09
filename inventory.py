@@ -54,7 +54,7 @@ def record_sale(product, quantity, sales):
     if not isinstance(product, Product):
         return None
 
-    if product is None or not isinstance(sales, list):
+    if not isinstance(sales, list):
         return None
 
     previous_quantity = product.quantity
